@@ -71,7 +71,11 @@ public final class SmeltDropHandler {
         var enchantRegistry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Optional<Holder.Reference<Enchantment>> smelt =
                 enchantRegistry.get(SmeltPickEnchantments.AUTO_SMELT);
-        if (smelt.isEmpty() || enchantments.getLevel(smelt.get()) <= 0) {
+        if (smelt.isEmpty()) {
+            return;
+        }
+        int smeltLevel = enchantments.getLevel(smelt.get());
+        if (smeltLevel <= 0) {
             return;
         }
 
@@ -90,30 +94,31 @@ public final class SmeltDropHandler {
                 continue;
             }
 
-            ItemStack cooked = cook(level, raw, blastMode);
+            // 熔炼 II = 产出翻倍，I = 原样 1:1
+            ItemStack cooked = cook(level, raw, blastMode, smeltLevel);
             if (!cooked.isEmpty()) {
                 drop.setItem(cooked);
             }
         }
     }
 
-    private static ItemStack cook(ServerLevel level, ItemStack input, boolean blastMode) {
+    private static ItemStack cook(ServerLevel level, ItemStack input, boolean blastMode, int multiplier) {
         if (blastMode) {
-            ItemStack result = blast(level, input);
+            ItemStack result = blast(level, input, multiplier);
             if (!result.isEmpty()) {
                 return result;
             }
             // Blast furnace cannot cook everything (ancient debris), so allow
             // the opted-in items to fall back to the regular furnace.
             if (input.is(SmeltPickTags.FURNACE_FALLBACK)) {
-                return smelt(level, input);
+                return smelt(level, input, multiplier);
             }
             return ItemStack.EMPTY;
         }
-        return smelt(level, input);
+        return smelt(level, input, multiplier);
     }
 
-    private static ItemStack blast(ServerLevel level, ItemStack input) {
+    private static ItemStack blast(ServerLevel level, ItemStack input, int multiplier) {
         RecipeManager recipes = level.getServer().getRecipeManager();
         // 传副本，别让第三方配方的 assemble 改动掉落物本体
         SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
@@ -123,10 +128,10 @@ public final class SmeltDropHandler {
         if (found.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return scale(found.get(), recipeInput, input.getCount());
+        return scale(found.get(), recipeInput, input.getCount(), multiplier);
     }
 
-    private static ItemStack smelt(ServerLevel level, ItemStack input) {
+    private static ItemStack smelt(ServerLevel level, ItemStack input, int multiplier) {
         RecipeManager recipes = level.getServer().getRecipeManager();
         // 传副本，别让第三方配方的 assemble 改动掉落物本体
         SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
@@ -136,7 +141,7 @@ public final class SmeltDropHandler {
         if (found.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return scale(found.get(), recipeInput, input.getCount());
+        return scale(found.get(), recipeInput, input.getCount(), multiplier);
     }
 
     /**
@@ -146,12 +151,12 @@ public final class SmeltDropHandler {
      * already-known input is safe and keeps a single code path.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static ItemStack scale(RecipeHolder<?> holder, RecipeInput input, int count) {
+    private static ItemStack scale(RecipeHolder<?> holder, RecipeInput input, int count, int multiplier) {
         ItemStack result = ((Recipe) holder.value()).assemble(input);
         if (result.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        int total = Math.min(64, result.getCount() * Math.max(1, count));
+        int total = Math.min(64, result.getCount() * Math.max(1, count) * Math.max(1, multiplier));
         return result.copyWithCount(Math.max(1, total));
     }
 
