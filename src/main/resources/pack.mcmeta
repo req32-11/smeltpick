@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "smeltpick resources",
+    "pack_format": 61,
+    "supported_formats": {
+      "min_inclusive": 30,
+      "max_inclusive": 999
+    }
+  }
+}
