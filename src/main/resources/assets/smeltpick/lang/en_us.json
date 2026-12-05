@@ -1,5 +1,6 @@
 {
   "enchantment.smeltpick.auto_smelt": "Auto Smelting",
+  "enchantment.smeltpick.cook_kill": "Fire Roast",
   "key.smeltpick.settings": "Open Smelting Pick Settings",
   "key.category.smeltpick.main": "Smelting Pick"
 }

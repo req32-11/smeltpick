@@ -1,11 +1,14 @@
 package com.req32.smeltpick;
 
+import com.req32.smeltpick.event.CookKillHandler;
 import com.req32.smeltpick.event.SmeltDropHandler;
 import java.util.Optional;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -25,23 +28,31 @@ public final class SmeltPick {
     public SmeltPick(IEventBus modEventBus) {
         modEventBus.addListener((BuildCreativeModeTabContentsEvent event) -> buildCreativeTab(event));
         NeoForge.EVENT_BUS.register(SmeltDropHandler.class);
+        NeoForge.EVENT_BUS.register(CookKillHandler.class);
     }
 
     /**
-     * 创造模式物品栏（材料页）里放一本带熔炼附魔的附魔书，便于直接拿。
+     * 创造模式物品栏（材料页）里放两本附魔书：熔炼、火烧，便于直接拿。
      */
     private static void buildCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() != CreativeModeTabs.INGREDIENTS) {
             return;
         }
 
-        var holders = event.getParameters().holders();
+        HolderLookup.Provider holders = event.getParameters().holders();
         if (holders == null) {
             return;
         }
 
+        addEnchantedBook(event, holders, SmeltPickEnchantments.AUTO_SMELT);
+        addEnchantedBook(event, holders, SmeltPickEnchantments.COOK_KILL);
+    }
+
+    private static void addEnchantedBook(BuildCreativeModeTabContentsEvent event,
+                                         HolderLookup.Provider holders,
+                                         ResourceKey<Enchantment> key) {
         Optional<Holder.Reference<Enchantment>> maybe =
-                holders.lookupOrThrow(Registries.ENCHANTMENT).get(SmeltPickEnchantments.AUTO_SMELT);
+                holders.lookupOrThrow(Registries.ENCHANTMENT).get(key);
         if (maybe.isEmpty()) {
             return;
         }

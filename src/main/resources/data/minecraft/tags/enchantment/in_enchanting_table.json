@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "smeltpick:auto_smelt"
+    "smeltpick:auto_smelt",
+    "smeltpick:cook_kill"
   ]
 }
