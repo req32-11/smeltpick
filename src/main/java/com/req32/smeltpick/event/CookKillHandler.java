@@ -35,8 +35,13 @@ public final class CookKillHandler {
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
-        Entity attacker = event.getSource().getEntity();
-        if (!(attacker instanceof Player player)) {
+        // 只认玩家亲手挥武器那一下：
+        // 近战伤害的 directEntity 就是玩家本人，而摔落/岩浆/窒息这些干脆不带实体，
+        // 弓箭和投掷物的 directEntity 是那支箭/那个投掷物、只有 causingEntity 记着射手，
+        // 所以这里比对两者，天然把射箭和“砍一刀之后自己摔死”都排掉。
+        Entity direct = event.getSource().getDirectEntity();
+        Entity causing = event.getSource().getEntity();
+        if (!(direct instanceof Player player) || causing != player) {
             return;
         }
 
