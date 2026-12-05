@@ -15,6 +15,12 @@ import java.nio.file.Path;
 /**
  * 配置：config/smeltpick.json
  *
+ * <p>{@code enableMiningSmelt}：熔炼附魔的挖矿开关，默认 true。
+ * 关掉以后镐子上的熔炼附魔一律失效，挖矿掉原矿、挖原木掉原木，想囤木头时用。</p>
+ *
+ * <p>{@code enableCookKill}：火烧附魔的开关，默认 true。
+ * 关掉以后拿带火烧附魔的剑/斧砍家畜，掉的是生肉而不是熟肉。</p>
+ *
  * <p>{@code useBlastFurnace}：
  * false（默认）= 熔炉模式，查 Smelting 配方；
  * true = 高炉模式，先查 Blasting 配方，只有在 {@code smeltpick:furnace_fallback}
@@ -27,6 +33,12 @@ public final class SmeltPickConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static SmeltPickConfig instance;
+
+    /** 熔炼附魔的挖矿总开关 */
+    public boolean enableMiningSmelt = true;
+
+    /** 火烧附魔总开关 */
+    public boolean enableCookKill = true;
 
     /** false = 熔炉（默认），true = 高炉 */
     public boolean useBlastFurnace = false;
@@ -60,6 +72,14 @@ public final class SmeltPickConfig {
         return get().useBlastFurnace;
     }
 
+    public static boolean miningSmeltEnabled() {
+        return get().enableMiningSmelt;
+    }
+
+    public static boolean cookKillEnabled() {
+        return get().enableCookKill;
+    }
+
     private static SmeltPickConfig load() {
         SmeltPickConfig cfg = new SmeltPickConfig();
         Path path = filePath();
@@ -75,14 +95,22 @@ public final class SmeltPickConfig {
                 return cfg;
             }
             JsonObject obj = root.getAsJsonObject();
-            JsonElement e = obj.get("useBlastFurnace");
-            if (e != null && e.isJsonPrimitive()) {
-                cfg.useBlastFurnace = e.getAsBoolean();
-            }
+            // 老版本配置文件里没有新字段，缺哪个就留默认值，不报错也不重置别的项
+            cfg.enableMiningSmelt = readBool(obj, "enableMiningSmelt", cfg.enableMiningSmelt);
+            cfg.enableCookKill = readBool(obj, "enableCookKill", cfg.enableCookKill);
+            cfg.useBlastFurnace = readBool(obj, "useBlastFurnace", cfg.useBlastFurnace);
         } catch (Exception ignored) {
             // 文件坏了就用默认值，别因为一个 JSON 崩游戏
         }
         return cfg;
+    }
+
+    private static boolean readBool(JsonObject obj, String key, boolean fallback) {
+        JsonElement e = obj.get(key);
+        if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) {
+            return fallback;
+        }
+        return e.getAsBoolean();
     }
 
     public void save() {

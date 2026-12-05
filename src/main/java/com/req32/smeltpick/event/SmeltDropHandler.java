@@ -40,6 +40,11 @@ public final class SmeltDropHandler {
 
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
+        // 玩家在设置界面把熔炼开关关了，就当这个附魔不存在
+        if (!SmeltPickConfig.miningSmeltEnabled()) {
+            return;
+        }
+
         Entity breaker = event.getBreaker();
         if (!(breaker instanceof Player player)) {
             return;
