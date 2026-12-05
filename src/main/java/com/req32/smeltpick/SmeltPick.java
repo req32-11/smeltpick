@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,6 +53,13 @@ public final class SmeltPick {
         stored.set(enchantment, 1);
         book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
 
-        event.accept(book);
+        // 26.1.2 的 tab 内容集合会做重复校验，单参 accept 会同时写父页和搜索页，
+        // 搜索页判重时会撞上刚写进父页的自己，直接抛 IllegalArgumentException 把整局带崩。
+        // 这里只写父页，并且无论如何不让异常冒出去。
+        try {
+            event.accept(book, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+        } catch (IllegalArgumentException ignored) {
+            // 已经存在就当作已加过，绝不让创造栏构建失败
+        }
     }
 }
