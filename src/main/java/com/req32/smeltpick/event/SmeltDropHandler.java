@@ -9,11 +9,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.BlastingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -37,8 +40,8 @@ public final class SmeltDropHandler {
 
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
-        Player player = event.getBreaker();
-        if (player == null) {
+        Entity breaker = event.getBreaker();
+        if (!(breaker instanceof Player player)) {
             return;
         }
 
@@ -110,7 +113,7 @@ public final class SmeltDropHandler {
         if (found.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return scale(found.get(), level, input.getCount());
+        return scale(found.get(), recipeInput, input.getCount());
     }
 
     private static ItemStack smelt(ServerLevel level, ItemStack input) {
@@ -122,11 +125,18 @@ public final class SmeltDropHandler {
         if (found.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return scale(found.get(), level, input.getCount());
+        return scale(found.get(), recipeInput, input.getCount());
     }
 
-    private static ItemStack scale(RecipeHolder<?> holder, ServerLevel level, int count) {
-        ItemStack result = holder.value().getResultItem(level.registryAccess());
+    /**
+     * 26.1.2 removed {@code getResultItem(RegistryAccess)}; the result now comes
+     * from {@code Recipe#assemble(RecipeInput)}. Cooking recipes do not care
+     * about the input contents beyond the single ingredient, so using the
+     * already-known input is safe and keeps a single code path.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static ItemStack scale(RecipeHolder<?> holder, RecipeInput input, int count) {
+        ItemStack result = ((Recipe) holder.value()).assemble(input);
         if (result.isEmpty()) {
             return ItemStack.EMPTY;
         }
