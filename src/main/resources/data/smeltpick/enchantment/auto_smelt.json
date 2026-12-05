@@ -3,14 +3,14 @@
     "translate": "enchantment.smeltpick.auto_smelt"
   },
   "supported_items": "#smeltpick:enchantable",
-  "weight": 4,
+  "weight": 12,
   "max_level": 1,
   "min_cost": {
-    "base": 18,
+    "base": 20,
     "per_level_above_first": 0
   },
   "max_cost": {
-    "base": 52,
+    "base": 65,
     "per_level_above_first": 0
   },
   "anvil_cost": 4,
