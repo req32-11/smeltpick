@@ -2,11 +2,7 @@
   "description": {
     "translate": "enchantment.smeltpick.auto_smelt"
   },
-  "supported_items": [
-    "#minecraft:pickaxes",
-    "minecraft:book"
-  ],
-  "primary_items": "#minecraft:pickaxes",
+  "supported_items": "#smeltpick:enchantable",
   "weight": 4,
   "max_level": 1,
   "min_cost": {
