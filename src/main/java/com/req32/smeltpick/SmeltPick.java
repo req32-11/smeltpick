@@ -35,17 +35,26 @@ public final class SmeltPick {
      * 创造模式物品栏（材料页）里放两本附魔书：熔炼、火烧，便于直接拿。
      */
     private static void buildCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() != CreativeModeTabs.INGREDIENTS) {
-            return;
-        }
+        // 整个方法兜住：创造栏构建期间任何异常都会把游戏带崩在打开背包的那一刻
+        try {
+            if (event.getTabKey() != CreativeModeTabs.INGREDIENTS) {
+                return;
+            }
 
-        HolderLookup.Provider holders = event.getParameters().holders();
-        if (holders == null) {
-            return;
-        }
+            var parameters = event.getParameters();
+            if (parameters == null) {
+                return;
+            }
+            HolderLookup.Provider holders = parameters.holders();
+            if (holders == null) {
+                return;
+            }
 
-        addEnchantedBook(event, holders, SmeltPickEnchantments.AUTO_SMELT);
-        addEnchantedBook(event, holders, SmeltPickEnchantments.COOK_KILL);
+            addEnchantedBook(event, holders, SmeltPickEnchantments.AUTO_SMELT);
+            addEnchantedBook(event, holders, SmeltPickEnchantments.COOK_KILL);
+        } catch (RuntimeException ignored) {
+            // 宁可少一本书，也不能让创造模式物品栏构建失败
+        }
     }
 
     private static void addEnchantedBook(BuildCreativeModeTabContentsEvent event,

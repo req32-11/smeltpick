@@ -80,7 +80,8 @@ public final class CookKillHandler {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static ItemStack cook(ServerLevel level, ItemStack input) {
         RecipeManager recipes = level.getServer().getRecipeManager();
-        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+        // 传副本：个别第三方配方的 assemble 会顺手改动输入栈，直接传掉落物本体有被改坏的风险
+        SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
 
         Optional<RecipeHolder<SmeltingRecipe>> found =
                 recipes.getRecipeFor(RecipeType.SMELTING, recipeInput, level);
@@ -92,7 +93,9 @@ public final class CookKillHandler {
         if (result.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return result.copyWithCount(result.getCount() * input.getCount());
+        // 钳到 64，避免结果数 × 堆叠数超过一个栈上限
+        int total = Math.min(64, result.getCount() * Math.max(1, input.getCount()));
+        return result.copyWithCount(Math.max(1, total));
     }
 
     private CookKillHandler() {

@@ -46,8 +46,12 @@ public final class SmeltDropHandler {
         }
 
         ServerLevel level = event.getLevel();
-        if (event.getState().is(SmeltPickTags.NO_SMELT)) {
-            return;
+        try {
+            if (event.getState().is(SmeltPickTags.NO_SMELT)) {
+                return;
+            }
+        } catch (RuntimeException ignored) {
+            // 标签没绑定（数据包重载中途）时不要拦下整个方块破坏流程
         }
 
         ItemStack tool = player.getMainHandItem();
@@ -106,7 +110,8 @@ public final class SmeltDropHandler {
 
     private static ItemStack blast(ServerLevel level, ItemStack input) {
         RecipeManager recipes = level.getServer().getRecipeManager();
-        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+        // 传副本，别让第三方配方的 assemble 改动掉落物本体
+        SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
 
         Optional<RecipeHolder<BlastingRecipe>> found =
                 recipes.getRecipeFor(RecipeType.BLASTING, recipeInput, level);
@@ -118,7 +123,8 @@ public final class SmeltDropHandler {
 
     private static ItemStack smelt(ServerLevel level, ItemStack input) {
         RecipeManager recipes = level.getServer().getRecipeManager();
-        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+        // 传副本，别让第三方配方的 assemble 改动掉落物本体
+        SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
 
         Optional<RecipeHolder<SmeltingRecipe>> found =
                 recipes.getRecipeFor(RecipeType.SMELTING, recipeInput, level);
@@ -140,7 +146,8 @@ public final class SmeltDropHandler {
         if (result.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return result.copyWithCount(result.getCount() * count);
+        int total = Math.min(64, result.getCount() * Math.max(1, count));
+        return result.copyWithCount(Math.max(1, total));
     }
 
     private SmeltDropHandler() {
