@@ -3,6 +3,7 @@
   "values": [
     "smeltpick:librarian/smelt_book_1",
     "smeltpick:librarian/smelt_book_2",
-    "smeltpick:librarian/cook_book"
+    "smeltpick:librarian/cook_book",
+    "smeltpick:librarian/cook_book_2"
   ]
 }

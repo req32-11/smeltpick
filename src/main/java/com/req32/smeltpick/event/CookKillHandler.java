@@ -67,7 +67,11 @@ public final class CookKillHandler {
         var enchantRegistry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Optional<Holder.Reference<Enchantment>> cookKill =
                 enchantRegistry.get(SmeltPickEnchantments.COOK_KILL);
-        if (cookKill.isEmpty() || enchantments.getLevel(cookKill.get()) <= 0) {
+        if (cookKill.isEmpty()) {
+            return;
+        }
+        int cookLevel = enchantments.getLevel(cookKill.get());
+        if (cookLevel <= 0) {
             return;
         }
 
@@ -76,7 +80,7 @@ public final class CookKillHandler {
             if (raw.isEmpty()) {
                 continue;
             }
-            ItemStack cooked = cook(level, raw);
+            ItemStack cooked = cook(level, raw, cookLevel);
             if (!cooked.isEmpty()) {
                 drop.setItem(cooked);
             }
@@ -88,7 +92,7 @@ public final class CookKillHandler {
      * {@code Recipe#assemble(RecipeInput)}，所以拿已知输入直接装配。
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static ItemStack cook(ServerLevel level, ItemStack input) {
+    private static ItemStack cook(ServerLevel level, ItemStack input, int multiplier) {
         RecipeManager recipes = level.getServer().getRecipeManager();
         // 传副本：个别第三方配方的 assemble 会顺手改动输入栈，直接传掉落物本体有被改坏的风险
         SingleRecipeInput recipeInput = new SingleRecipeInput(input.copyWithCount(1));
@@ -104,8 +108,9 @@ public final class CookKillHandler {
             return ItemStack.EMPTY;
         }
         // 钳到 64，避免结果数 × 堆叠数超过一个栈上限
-        int total = Math.min(64, result.getCount() * Math.max(1, input.getCount()));
-        return result.copyWithCount(Math.max(1, total));
+        // 火烧 II = 熟食翻倍，I = 原样 1:1
+        long total = (long) result.getCount() * Math.max(1, input.getCount()) * Math.max(1, multiplier);
+        return result.copyWithCount((int) Math.max(1, Math.min(64, total)));
     }
 
     private CookKillHandler() {
