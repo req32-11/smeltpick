@@ -3,6 +3,7 @@
     "translate": "enchantment.smeltpick.auto_smelt"
   },
   "supported_items": "#smeltpick:enchantable",
+  "exclusive_set": "#minecraft:exclusive_set/mining",
   "weight": 12,
   "max_level": 2,
   "min_cost": {
