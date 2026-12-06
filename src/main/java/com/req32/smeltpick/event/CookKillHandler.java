@@ -75,6 +75,9 @@ public final class CookKillHandler {
             return;
         }
 
+        // 烧熟的份数，用来结算“熔炉经验”
+        int cookedPortions = 0;
+
         for (ItemEntity drop : event.getDrops()) {
             ItemStack raw = drop.getItem();
             if (raw.isEmpty()) {
@@ -83,7 +86,15 @@ public final class CookKillHandler {
             ItemStack cooked = cook(level, raw, cookLevel);
             if (!cooked.isEmpty()) {
                 drop.setItem(cooked);
+                cookedPortions += cooked.getCount();
             }
+        }
+
+        // 熔炉烧东西是给经验的（生牛肉 0.35/份），这里按“每份熟食 1 点”简化结算：
+        // 0.35 直接取整会变成 0，玩家会以为没生效；1 点既看得见又不会刷爆。
+        // 火烧 II 熟食翻倍，经验也自然跟着翻倍。
+        if (cookedPortions > 0) {
+            player.giveExperiencePoints(cookedPortions);
         }
     }
 
