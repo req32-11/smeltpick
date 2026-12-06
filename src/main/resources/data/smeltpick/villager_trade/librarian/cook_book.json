@@ -1,9 +1,11 @@
 {
   "given_item_modifiers": [
     {
-      "function": "minecraft:enchant_randomly",
-      "options": "#smeltpick:cook_book",
-      "only_compatible": false
+      "add": false,
+      "enchantments": {
+        "smeltpick:cook_kill": 1.0
+      },
+      "function": "minecraft:set_enchantments"
     }
   ],
   "gives": {
